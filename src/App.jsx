@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { categories } from "./categories.jsx";
 
-function Header() {
+function Header({ theme, onToggleTheme }) {
   return (
     <>
       <header className="masthead">
@@ -11,7 +11,21 @@ function Header() {
           </span>
           <span>Regex em foco</span>
         </div>
-        <div className="session-tag">APRESENTAÇÃO · COMPILADORES</div>
+        <div className="masthead-tools">
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label={`Ativar modo ${theme === "dark" ? "claro" : "escuro"}`}
+            aria-pressed={theme === "light"}
+            onClick={onToggleTheme}
+          >
+            <span className="theme-icon" aria-hidden="true">
+              {theme === "dark" ? "☼" : "☾"}
+            </span>
+            <span>{theme === "dark" ? "Modo claro" : "Modo escuro"}</span>
+          </button>
+          <div className="session-tag">APRESENTAÇÃO · COMPILADORES</div>
+        </div>
       </header>
 
       <section className="intro" aria-labelledby="page-title">
@@ -263,7 +277,12 @@ function Automaton({ category }) {
 function App() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [entry, setEntry] = useState(categories[0].invalid);
+  const [theme, setTheme] = useState("dark");
   const category = categories[activeIndex];
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   function selectCategory(index) {
     setActiveIndex(index);
@@ -272,7 +291,14 @@ function App() {
 
   return (
     <div className="shell">
-      <Header />
+      <Header
+        theme={theme}
+        onToggleTheme={() =>
+          setTheme((currentTheme) =>
+            currentTheme === "dark" ? "light" : "dark",
+          )
+        }
+      />
       <CategoryTabs activeIndex={activeIndex} onSelect={selectCategory} />
 
       <main>
